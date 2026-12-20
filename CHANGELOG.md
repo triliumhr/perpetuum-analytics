@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 -   `analytics.event()` is typed for GA4 recommended and ecommerce events (`purchase`, `add_to_cart`, `view_item`, `search`…): autocompletion for their parameters and `items`, and a known parameter of the wrong type does not compile. Custom parameters stay allowed, nothing becomes required and any other event name keeps free parameters. `EventItem`, `RecommendedEvents` and `RecommendedEventName` are exported. Types only, no runtime change.
+-   `pageLocation` cleans the page address before it reaches Google: `{ keepQueryParams: [...] }` keeps only the listed query parameters, and a function can mask parts of the path, such as an order number. The address stays absolute and on the app's origin, with gtag.js, Tag Manager and the 2.x data layer names alike.
 
 ## [3.0.3] - 2026-10-29
 

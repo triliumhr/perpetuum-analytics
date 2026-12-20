@@ -7,6 +7,7 @@ export type {
     ConsentState,
     EventParams,
     GoogleAnalyticsConfig,
+    PageLocation,
     TagManagerConfig,
 } from './lib/analytics-config'
 export type { EventItem, RecommendedEventName, RecommendedEvents } from './lib/recommended-events'
