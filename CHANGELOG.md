@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-21
+
 ### Added
 
 -   `analytics.event()` is typed for GA4 recommended and ecommerce events (`purchase`, `add_to_cart`, `view_item`, `search`…): autocompletion for their parameters and `items`, and a known parameter of the wrong type does not compile. Custom parameters stay allowed, nothing becomes required and any other event name keeps free parameters. `EventItem`, `RecommendedEvents` and `RecommendedEventName` are exported. Types only, no runtime change.
