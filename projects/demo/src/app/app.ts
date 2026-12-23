@@ -19,6 +19,12 @@ import { Analytics } from '@triliumhr/perpetuum-analytics'
 export class App {
     private readonly analytics = inject(Analytics)
 
+    constructor() {
+        // The demo has no accounts; opened with ?user=<id>, it behaves as if that visitor were signed in.
+        const user = new URLSearchParams(globalThis.location?.search).get('user')
+        this.analytics.setUser(user)
+    }
+
     protected allowStatistics(): void {
         this.analytics.updateConsent({ analytics_storage: 'granted' })
         // With start: 'manual' this loads the tag now; when it has already started, it does nothing.

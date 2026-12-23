@@ -59,7 +59,7 @@ Popis [preporučenih evenata](https://support.google.com/analytics/answer/926773
 
 ## Tipizirani preporučeni eventi
 
-_Od verzije 3.2_
+_Od verzije 3.1_
 
 Za evente koje Google preporučuje (`purchase`, `add_to_cart`, `begin_checkout`, `view_item`, `search`, `sign_up` i ostale s popisa) editor nudi parametre i proizvode u `items`, a poznati parametar krivog tipa vidiš već dok pišeš:
 
@@ -77,6 +77,28 @@ function itemOf(line: OrderLine): EventItem {
     return { item_id: line.sku, item_name: line.name, price: line.price, quantity: line.quantity }
 }
 ```
+
+## ID korisnika i svojstva korisnika
+
+_Od verzije 3.2_
+
+Prijavljenim posjetiteljima postavi ID korisnika, pa ih Google Analytics broji kao jednu osobu na svim uređajima, i opiši ih svojstvima po kojima se izvještaji mogu razdvojiti:
+
+```ts
+const analytics = inject(Analytics)
+
+analytics.setUser(account.id) // nakon prijave
+analytics.setUserProperties({ plan: 'pro', language: 'hr' })
+
+analytics.setUser(null) // pri odjavi
+analytics.setUserProperties({ plan: null })
+```
+
+**ID korisnika nikad nije e-mail adresa, ime, broj telefona ni drugi osobni podatak.** Koristi ID koji nešto znači samo tvom sustavu, npr. ključ računa u bazi; isto vrijedi za vrijednosti svojstava. Google prima najviše 256 znakova, a ID navedi u pravilima privatnosti.
+
+Odjava je `setUser(null)`; prazan ID također znači odjavu, a `null` briše svojstvo. Oboje radi i prije ručnog `start()`: zadnje vrijednosti šalju se kad se tag učita, prije prvog prikaza stranice. Uz zadano pokretanje postavi ih čim aplikacija prepozna posjetitelja; već poslani prikazi stranica ostaju kakvi su bili.
+
+Za razdvajanje izvještaja po svojstvu registriraj ga u Google Analyticsu kao prilagođenu dimenziju na razini korisnika. Neka imena Google čuva za sebe, među njima `user_id` i imena koja počinju s `ga_`, `google_` ili `firebase_`. Uz Tag Manager spremniku trebaju [dvije varijable i okidač](tag-manager#id-korisnika-i-svojstva-korisnika).
 
 ## Što ostaje izvan evenata
 

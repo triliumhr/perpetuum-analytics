@@ -37,6 +37,10 @@ Install the Google Analytics Debugger extension in Chrome, or with Tag Manager o
 
 By default yes: `page_location` is the full address, as Google's own tag sends it. Since 3.1, `pageLocation` keeps only the query parameters you list, or cleans the address with your own function, for example to mask an order number in the path. See [Clean addresses](getting-started#clean-addresses).
 
+### Can I use the e-mail address as the user id?
+
+No. Google Analytics does not accept personal data. Pass an id that only your own system can connect to a person. See [User id and user properties](events#user-id-and-user-properties).
+
 ### Does it set cookies?
 
 The package itself sets none. The Google tag sets the GA4 cookies, unless Consent Mode says `analytics_storage: 'denied'`.

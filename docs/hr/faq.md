@@ -37,6 +37,10 @@ Instaliraj Google Analytics Debugger u Chromeu ili uz Tag Manager otvori spremni
 
 Po zadanom da: `page_location` je cijela adresa, kao i kod Googleova taga. Od verzije 3.1 `pageLocation` zadržava samo parametre upita koje navedeš ili čisti adresu tvojom funkcijom, npr. da maskira broj narudžbe u putu. Vidi [Čiste adrese](pocetak#ciste-adrese).
 
+### Može li e-mail adresa biti ID korisnika?
+
+Za ID koristi oznaku koju samo tvoj sustav može povezati s osobom, jer Google Analytics ne prima osobne podatke. Vidi [ID korisnika i svojstva korisnika](dogadaji#id-korisnika-i-svojstva-korisnika).
+
 ### Postavlja li kolačiće?
 
 Paket sam ne postavlja nijedan. GA4 kolačiće postavlja Google tag, osim kad Consent Mode kaže `analytics_storage: 'denied'`.
