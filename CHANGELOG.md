@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   `analytics.setUser(id | null)` and `analytics.setUserProperties({ … })` for signed-in visitors, with gtag.js and Tag Manager. They can be called before a manual `start()`; `null` or a blank id signs out. With Tag Manager both arrive in the data layer under the event `user_update`.
+
+### Fixed
+
+-   The documentation says that typed recommended events are available since 3.1, the release that shipped them.
+
 ## [3.1.0] - 2026-12-21
 
 ### Added

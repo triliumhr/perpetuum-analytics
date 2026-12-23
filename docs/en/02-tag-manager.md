@@ -32,6 +32,18 @@ The package loads the container itself, so the Tag Manager snippet is not needed
 
 Custom events work the same way: a Custom Event trigger with the event name, and a GA4 Event tag that reads its parameters.
 
+## User id and user properties
+
+_Since 3.2_
+
+| Call                                           | Data layer entry                                             |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| `analytics.setUser('u-1042')`                  | `{ event: 'user_update', user_id: 'u-1042' }`                |
+| `analytics.setUser(null)`                      | `{ event: 'user_update', user_id: null }`                    |
+| `analytics.setUserProperties({ plan: 'pro' })` | `{ event: 'user_update', user_properties: { plan: 'pro' } }` |
+
+In the container, add Data Layer Variables `user_id` and, for each property, `user_properties.plan`. In the Google tag, add `user_id` as a configuration parameter and the properties as user properties. Fire the Google tag on Initialization and also on a Custom Event trigger `user_update`, with `send_page_view` still `false`, so later events carry the new values. The shape is the same with `legacyEventNames: true`.
+
 ## A container built for 2.x
 
 With `legacyEventNames: true` the data layer gets the names 2.x pushed, so such a container keeps counting without a change:

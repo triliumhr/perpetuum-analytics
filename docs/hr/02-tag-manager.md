@@ -32,6 +32,18 @@ Paket sam učita spremnik, pa Tag Manager isječak u `index.html` više ne treba
 
 Vlastiti eventi rade isto: Custom Event okidač s imenom eventa i GA4 Event tag koji čita njegove parametre.
 
+## ID korisnika i svojstva korisnika
+
+_Od verzije 3.2_
+
+| Poziv                                          | Unos u data layeru                                           |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| `analytics.setUser('u-1042')`                  | `{ event: 'user_update', user_id: 'u-1042' }`                |
+| `analytics.setUser(null)`                      | `{ event: 'user_update', user_id: null }`                    |
+| `analytics.setUserProperties({ plan: 'pro' })` | `{ event: 'user_update', user_properties: { plan: 'pro' } }` |
+
+U spremniku dodaj Data Layer Variable `user_id` i, za svako svojstvo, `user_properties.plan`. U Google tagu dodaj `user_id` kao parametar konfiguracije, a svojstva kao svojstva korisnika. Google tag pokreni na Initialization i još na Custom Event okidač `user_update`, uz `send_page_view` i dalje `false`, pa kasniji eventi nose nove vrijednosti. Oblik je isti i uz `legacyEventNames: true`.
+
 ## Spremnik složen za 2.x
 
 Uz `legacyEventNames: true` data layer dobiva imena koja je slao 2.x, pa takav spremnik broji i dalje, bez izmjene:

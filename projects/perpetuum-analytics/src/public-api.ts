@@ -9,5 +9,6 @@ export type {
     GoogleAnalyticsConfig,
     PageLocation,
     TagManagerConfig,
+    UserProperties,
 } from './lib/analytics-config'
 export type { EventItem, RecommendedEventName, RecommendedEvents } from './lib/recommended-events'

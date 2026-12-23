@@ -50,4 +50,7 @@ export type AnalyticsConfig = GoogleAnalyticsConfig | TagManagerConfig
 /** Parameters of an event, as Google Analytics 4 names them (`value`, `currency`, `items`…). */
 export type EventParams = Readonly<Record<string, unknown>>
 
+/** Facts about the visitor that reports can be split by, such as plan or language. `null` clears one. */
+export type UserProperties = Readonly<Record<string, string | number | null>>
+
 export const ANALYTICS_CONFIG = new InjectionToken<AnalyticsConfig>('perpetuum-analytics config')

@@ -1,4 +1,4 @@
-import { AnalyticsConfig, ConsentState, EventParams, GoogleAnalyticsConfig, TagManagerConfig } from './analytics-config'
+import { AnalyticsConfig, ConsentState, EventParams, GoogleAnalyticsConfig, TagManagerConfig, UserProperties } from './analytics-config'
 
 export interface PageView {
     /** The full address, as GA4 expects it. */
@@ -13,6 +13,9 @@ export interface GoogleTag {
     pageView(view: PageView): void
     event(name: string, params: EventParams): void
     updateConsent(choices: ConsentState): void
+    /** `null` signs the visitor out. */
+    setUserId(id: string | null): void
+    setUserProperties(properties: UserProperties): void
 }
 
 type Gtag = (...commands: unknown[]) => void
@@ -41,6 +44,9 @@ function installGtag(document: Document, config: GoogleAnalyticsConfig, nonce: s
         pageView: (view) => gtag('event', 'page_view', { page_location: view.location, page_title: view.title }),
         event: (name, params) => gtag('event', name, params),
         updateConsent: (choices) => gtag('consent', 'update', choices),
+        // Google's way to set the user id is another config command, which must not count a page view either.
+        setUserId: (id) => gtag('config', config.measurementId, { user_id: id, send_page_view: false }),
+        setUserProperties: (properties) => gtag('set', 'user_properties', properties),
     }
 }
 
@@ -51,11 +57,15 @@ function installTagManager(document: Document, config: TagManagerConfig, nonce: 
     loadScript(document, `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(config.containerId)}`, nonce)
 
     const push = (entry: object) => dataLayer.push(entry)
+    // The event name lets the container fire its Google tag again, so later events carry the new values.
+    const updateUser = (values: object) => push({ ...values, event: 'user_update' })
 
     return {
         ...(config.legacyEventNames ? legacyDataLayerEvents(push) : dataLayerEvents(push)),
         // Tag Manager reads consent from the same gtag commands as gtag.js.
         updateConsent: (choices) => gtag('consent', 'update', choices),
+        setUserId: (id) => updateUser({ user_id: id }),
+        setUserProperties: (properties) => updateUser({ user_properties: properties }),
     }
 }
 

@@ -59,7 +59,7 @@ Google keeps the list of [recommended events](https://support.google.com/analyti
 
 ## Typed recommended events
 
-_Since 3.2_
+_Since 3.1_
 
 For the events Google recommends (`purchase`, `add_to_cart`, `begin_checkout`, `view_item`, `search`, `sign_up` and the rest of the list), the editor suggests the parameters and the products in `items`, and a known parameter of the wrong type is caught while you write:
 
@@ -77,6 +77,28 @@ function itemOf(line: OrderLine): EventItem {
     return { item_id: line.sku, item_name: line.name, price: line.price, quantity: line.quantity }
 }
 ```
+
+## User id and user properties
+
+_Since 3.2_
+
+For signed-in visitors, set a user id, so Google Analytics counts one person across their devices, and describe them with properties that reports can be split by:
+
+```ts
+const analytics = inject(Analytics)
+
+analytics.setUser(account.id) // after sign-in
+analytics.setUserProperties({ plan: 'pro', language: 'hr' })
+
+analytics.setUser(null) // on sign-out
+analytics.setUserProperties({ plan: null })
+```
+
+**The user id is never an e-mail address, a name, a phone number or other personal data.** Use an id that means something only to your own system, such as the account's database key; the same goes for property values. Google asks for at most 256 characters, and your privacy policy should mention the id.
+
+Sign-out is `setUser(null)`; a blank id counts as signed out too, and `null` clears a property. Both work before a manual `start()`: the latest values are sent when the tag loads, ahead of the first page view. With the default start, set them as soon as your app knows the visitor; page views already sent stay as they were.
+
+To split reports by a property, register it in Google Analytics as a user-scoped custom dimension. Google reserves some names, among them `user_id` and names starting with `ga_`, `google_` or `firebase_`. With Tag Manager the container needs [two variables and a trigger](tag-manager#user-id-and-user-properties).
 
 ## What not to send
 
