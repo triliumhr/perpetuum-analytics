@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 -   The documentation says that typed recommended events are available since 3.1, the release that shipped them.
 
+## [3.1.1] - 2026-12-28
+
+### Changed
+
+-   Maintenance release. The published code is the same as in 3.1.0. The tools that build and check the package are up to date: `probe-image-size` 7.5.0 closes three advisories in the build toolchain (GHSA-gvwc-5hr5-44p8, GHSA-5v8x-rm7w-m4c7, GHSA-7pqp-3q23-mwr8), alongside newer `angular-eslint` and `typescript-eslint`. Nothing to change in your app.
+
 ## [3.1.0] - 2026-12-21
 
 ### Added
