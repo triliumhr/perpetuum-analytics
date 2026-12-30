@@ -16,6 +16,9 @@ export interface GoogleTag {
     /** `null` signs the visitor out. */
     setUserId(id: string | null): void
     setUserProperties(properties: UserProperties): void
+    /** Whatever the tag itself can do to go quiet; Analytics holds back page views and events on its own. */
+    stop(): void
+    resume(): void
 }
 
 type Gtag = (...commands: unknown[]) => void
@@ -47,7 +50,14 @@ function installGtag(document: Document, config: GoogleAnalyticsConfig, nonce: s
         // Google's way to set the user id is another config command, which must not count a page view either.
         setUserId: (id) => gtag('config', config.measurementId, { user_id: id, send_page_view: false }),
         setUserProperties: (properties) => gtag('set', 'user_properties', properties),
+        stop: () => switchGoogleAnalytics(document, config.measurementId, 'off'),
+        resume: () => switchGoogleAnalytics(document, config.measurementId, 'on'),
     }
+}
+
+/** Google's own switch: while `window['ga-disable-<measurement id>']` is true, gtag.js sends nothing for that id. */
+function switchGoogleAnalytics(document: Document, measurementId: string, to: 'on' | 'off'): void {
+    Reflect.set(windowOf(document), `ga-disable-${measurementId}`, to === 'off')
 }
 
 function installTagManager(document: Document, config: TagManagerConfig, nonce: string | null): GoogleTag {
@@ -66,6 +76,9 @@ function installTagManager(document: Document, config: TagManagerConfig, nonce: 
         updateConsent: (choices) => gtag('consent', 'update', choices),
         setUserId: (id) => updateUser({ user_id: id }),
         setUserProperties: (properties) => updateUser({ user_properties: properties }),
+        // A container has no switch of its own: what its tags do without the data layer follows consent.
+        stop: () => undefined,
+        resume: () => undefined,
     }
 }
 

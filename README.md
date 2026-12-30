@@ -106,6 +106,15 @@ inject(Analytics).start() // when the visitor allows statistics
 
 Until then nothing loads and nothing is sent; a choice passed to `updateConsent()` waits for the tag. See [Load nothing before consent](docs/en/04-consent-mode.md#load-nothing-before-consent).
 
+Since 3.2, a visitor can also change their mind later: `stop()` sends nothing more to Google until the next `start()`.
+
+```ts
+analytics.updateConsent({ analytics_storage: 'denied' })
+analytics.stop() // when the visitor withdraws consent
+```
+
+See [When the visitor changes their mind](docs/en/04-consent-mode.md#when-the-visitor-changes-their-mind).
+
 ## Clean addresses
 
 Since 3.1, `pageLocation` cleans the page address before it reaches Google, for addresses that carry an e-mail, a token or an order number:

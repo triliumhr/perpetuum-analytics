@@ -49,6 +49,10 @@ Paket sam ne postavlja nijedan. GA4 kolačiće postavlja Google tag, osim kad Co
 
 Da. Prenesi izbor u `updateConsent()`; radi svaki banner ili alat za privolu koji javlja izbor posjetitelja. Vidi [Consent Mode](consent-mode).
 
+### Može li posjetitelj kasnije povući privolu?
+
+Da. Od verzije 3.2 `analytics.stop()` Googleu više ne šalje ništa do sljedećeg `analytics.start()`; prije toga prenesi izbor kroz `updateConsent()`. Vidi [Kad se posjetitelj predomisli](consent-mode#kad-se-posjetitelj-predomisli).
+
 ### Što s Content Security Policyjem?
 
 Uz pravila s nonceom daj Angularu nonce stranice (`ngCspNonce` na korijenskom elementu ili `CSP_NONCE`), i skripta Google taga ga nosi, pa `script-src` ne treba nijedan Googleov host. Vidi [Strogi Content Security Policy](pocetak#strogi-content-security-policy). Uz pravila po hostovima dopusti `https://www.googletagmanager.com` u `script-src`. U oba slučaja dopusti hostove Google Analyticsa u `connect-src` i `img-src`.

@@ -148,6 +148,38 @@ describe('demo app with server-side rendering', () => {
         await page.close()
     })
 
+    it('goes quiet when the visitor stops statistics, and continues when they allow them again', async () => {
+        const { page, googleRequests, problems } = await openApp('/shop')
+
+        await page.getByRole('button', { name: 'Stop statistics' }).click()
+        const sentBeforeStop = (await dataLayerOf(page)).length
+        await page.getByRole('link', { name: 'Home' }).click()
+        await page.waitForFunction(() => document.title === 'Home')
+        await page.getByRole('link', { name: 'Shop' }).click()
+        await page.waitForFunction(() => document.title === 'Shop')
+        await page.getByRole('button', { name: 'Add to cart' }).click()
+
+        const whileStopped = await dataLayerOf(page)
+        assert.deepEqual(whileStopped.at(-1), ['consent', 'update', { analytics_storage: 'denied' }])
+        assert.equal(whileStopped.length, sentBeforeStop, 'no page view and no event while stopped')
+        assert.equal(await page.evaluate(() => window['ga-disable-G-DEMO000000']), true, "Google's own switch is off")
+
+        await page.getByRole('link', { name: 'Home' }).click()
+        await page.waitForFunction(() => document.title === 'Home')
+        await page.getByRole('button', { name: 'Allow statistics' }).click()
+        await page.waitForFunction(() => window.dataLayer.filter((entry) => entry[1] === 'page_view').length === 2)
+
+        const pageViews = events(await dataLayerOf(page), 'page_view').map((entry) => entry[2])
+        assert.deepEqual(pageViews, [
+            { page_location: `${origin}/shop`, page_title: 'Shop' },
+            { page_location: `${origin}/`, page_title: 'Home' },
+        ])
+        assert.equal(await page.evaluate(() => window['ga-disable-G-DEMO000000']), false)
+        assert.deepEqual(googleRequests, ['https://www.googletagmanager.com/gtag/js?id=G-DEMO000000'], 'the tag loads once')
+        assert.deepEqual(problems, [])
+        await page.close()
+    })
+
     it('loads gtag.js under a nonce-based Content Security Policy, without a Google host in script-src', async () => {
         const { page, response, googleRequests, problems } = await openApp('/shop')
         const scriptPolicy = directive(response.headers()['content-security-policy'] ?? '', 'script-src') ?? ''

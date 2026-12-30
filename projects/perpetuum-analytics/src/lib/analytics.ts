@@ -23,13 +23,17 @@ export class Analytics {
     private googleTag: GoogleTag | null = null
     private consentBeforeStart: ConsentState = {}
     private readonly visitor = new Visitor()
+    private stopped = false
+    private pageReachedWhileStopped = false
 
     /**
      * Loads the tag and starts page views. provideAnalytics() calls it when the app starts;
-     * with `start: 'manual'` the app calls it, for example once the visitor agrees. Calling it again does nothing.
+     * with `start: 'manual'` the app calls it, for example once the visitor agrees.
+     * After `stop()` it continues with the tag already on the page. Calling it again does nothing.
      */
     start(): void {
-        if (!this.inBrowser || this.googleTag) return
+        if (!this.inBrowser) return
+        if (this.googleTag) return this.continueAfterStop(this.googleTag)
 
         this.googleTag = installGoogleTag(this.document, this.config, this.nonce)
         this.passOnConsentGivenBeforeStart()
@@ -39,11 +43,23 @@ export class Analytics {
         if (this.router.navigated) this.sendPageView()
     }
 
+    /**
+     * Sends nothing more to Google until `start()`, for example when the visitor withdraws consent.
+     * Page views and events from that time are dropped, not kept for later. Consent choices still reach Google.
+     */
+    stop(): void {
+        if (!this.googleTag || this.stopped) return
+
+        this.stopped = true
+        this.googleTag.stop()
+    }
+
     /** Sends a recommended GA4 event, such as `purchase` or `add_to_cart`, with its parameters checked by type. */
     event<Name extends RecommendedEventName>(name: Name, params?: RecommendedEvents[Name]): void
     /** Sends any other event, with free parameters. */
     event<Name extends string>(name: CustomEventName<Name>, params?: EventParams): void
     event(name: string, params: EventParams = {}): void {
+        if (this.stopped) return
         this.googleTag?.event(name, params)
     }
 
@@ -67,6 +83,16 @@ export class Analytics {
         this.visitor.describe(properties)
     }
 
+    private continueAfterStop(googleTag: GoogleTag): void {
+        if (!this.stopped) return
+
+        this.stopped = false
+        googleTag.resume()
+        // The visitor may have moved on while stopped; the page they are on now would otherwise never be counted.
+        if (this.pageReachedWhileStopped) this.sendPageView()
+        this.pageReachedWhileStopped = false
+    }
+
     private passOnConsentGivenBeforeStart(): void {
         if (Object.keys(this.consentBeforeStart).length > 0) this.googleTag?.updateConsent(this.consentBeforeStart)
         this.consentBeforeStart = {}
@@ -83,6 +109,10 @@ export class Analytics {
     }
 
     private sendPageView(): void {
+        if (this.stopped) {
+            this.pageReachedWhileStopped = true
+            return
+        }
         const title = this.document.title
         const routerPath = this.router.url
         const address = new URL(this.location.prepareExternalUrl(routerPath), this.document.location.origin)
