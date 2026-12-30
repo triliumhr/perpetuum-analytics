@@ -12,6 +12,7 @@ import { Analytics } from '@triliumhr/perpetuum-analytics'
         </nav>
         <section aria-label="Cookie choice">
             <button type="button" (click)="allowStatistics()">Allow statistics</button>
+            <button type="button" (click)="stopStatistics()">Stop statistics</button>
         </section>
         <router-outlet />
     `,
@@ -23,5 +24,11 @@ export class App {
         this.analytics.updateConsent({ analytics_storage: 'granted' })
         // With start: 'manual' this loads the tag now; when it has already started, it does nothing.
         this.analytics.start()
+    }
+
+    protected stopStatistics(): void {
+        // The visitor changed their mind: Google hears the choice first, then nothing more is sent.
+        this.analytics.updateConsent({ analytics_storage: 'denied' })
+        this.analytics.stop()
     }
 }
