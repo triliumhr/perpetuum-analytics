@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-30
+
 ### Added
 
 -   `analytics.stop()` for a visitor who withdraws consent after the tag has loaded: no page view and no event leaves the app until the next `analytics.start()`, and with gtag.js Google's own `ga-disable-<id>` switch is on as well. Consent choices still reach Google, and `start()` continues without loading the tag again, counting the page the visitor reached in the meantime once.
