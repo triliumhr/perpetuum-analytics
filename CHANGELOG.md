@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-30
+
 ### Added
 
 -   `analytics.setUser(id | null)` and `analytics.setUserProperties({ … })` for signed-in visitors, with gtag.js and Tag Manager. They can be called before a manual `start()`; `null` or a blank id signs out. With Tag Manager both arrive in the data layer under the event `user_update`. After `stop()` they wait for the next `start()`.
