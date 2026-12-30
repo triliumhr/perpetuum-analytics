@@ -76,6 +76,32 @@ provideAnalytics({
 
 `/orders/HR-2026-0042?email=ana@example.com` then reaches Google as `https://example.com/orders/:id`. Whatever the function returns, the address stays absolute and on the app's own origin, so Google never counts it as another site.
 
+## Route data
+
+A route can also decide on its own how its page view looks, under `data.analytics`: report a pattern such as `'/orders/:id'` instead of the real id, report its own title while the browser tab keeps the full title, or skip the page view altogether for a modal route.
+
+```ts
+import { Routes } from '@angular/router'
+import { RouteAnalytics } from '@triliumhr/perpetuum-analytics'
+
+export const routes: Routes = [
+    {
+        path: 'orders/:id',
+        component: OrderPage,
+        title: orderTabTitle, // browser tab: "Order #HR-2026-0042"
+        data: { analytics: { path: '/orders/:id', title: 'Order' } satisfies RouteAnalytics },
+    },
+    {
+        path: 'feedback',
+        outlet: 'modal',
+        component: FeedbackModal,
+        data: { analytics: { skip: true } satisfies RouteAnalytics },
+    },
+]
+```
+
+Child routes inherit `data.analytics` from their parent routes and can override `path`, `title` or `skip`. When `pageLocation` is also set, it cleans the resulting address as usual.
+
 ## Strict Content Security Policy
 
 With a nonce-based Content Security Policy, the Google tag script carries the page's nonce, so `script-src` needs no Google host. Give Angular the nonce the way it reads it anyway: the server writes it into the app's root element, next to the same nonce in the `Content-Security-Policy` header.

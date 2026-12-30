@@ -125,6 +125,19 @@ provideAnalytics({ tag: 'gtag', measurementId: 'G-XXXXXXXXXX', pageLocation: { k
 
 A function works too, for example to mask `/orders/:id`. The address always stays absolute and on the app's origin. See [Clean addresses](docs/en/01-getting-started.md#clean-addresses).
 
+## Route data
+
+A route can rename its page view, set a title for Google different from the browser tab, or skip the page view (for example on a modal route), under `data.analytics`:
+
+```ts
+import { RouteAnalytics } from '@triliumhr/perpetuum-analytics'
+
+{ path: 'orders/:id', component: OrderPage, data: { analytics: { path: '/orders/:id', title: 'Order' } satisfies RouteAnalytics } }
+{ path: 'feedback', outlet: 'modal', component: FeedbackModal, data: { analytics: { skip: true } satisfies RouteAnalytics } }
+```
+
+Child routes inherit `data.analytics` from their parents and can override any field. See [Route data](docs/en/01-getting-started.md#route-data).
+
 ## Content Security Policy
 
 With a nonce-based policy, the Google tag script carries Angular's `CSP_NONCE`. The usual way is `ngCspNonce` on the root element, written by the server with the same nonce as in the `Content-Security-Policy` header:

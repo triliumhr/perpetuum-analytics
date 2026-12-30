@@ -76,6 +76,32 @@ provideAnalytics({
 
 `/narudzbe/HR-2026-0042?email=ana@example.com` tada stiže Googleu kao `https://example.com/narudzbe/:id`. Što god funkcija vrati, adresa ostaje apsolutna i na originu aplikacije, pa je Google nikad ne broji kao drugi web.
 
+## Podaci rute
+
+Ruta može i sama odlučiti kako izgleda njezin prikaz stranice, kroz `data.analytics`: poslati uzorak poput `'/narudzbe/:id'` umjesto stvarnog broja, poslati vlastiti naslov dok kartica preglednika prikazuje puni naslov ili preskočiti prikaz stranice za modalnu rutu.
+
+```ts
+import { Routes } from '@angular/router'
+import { RouteAnalytics } from '@triliumhr/perpetuum-analytics'
+
+export const routes: Routes = [
+    {
+        path: 'narudzbe/:id',
+        component: OrderPage,
+        title: orderTabTitle, // kartica preglednika: "Narudžba #HR-2026-0042"
+        data: { analytics: { path: '/narudzbe/:id', title: 'Narudžba' } satisfies RouteAnalytics },
+    },
+    {
+        path: 'povratna-informacija',
+        outlet: 'modal',
+        component: FeedbackModal,
+        data: { analytics: { skip: true } satisfies RouteAnalytics },
+    },
+]
+```
+
+Podređene rute nasljeđuju `data.analytics` s roditeljskih ruta i mogu nadjačati `path`, `title` ili `skip`. Ako je postavljen i `pageLocation`, on čisti dobivenu adresu kao i inače.
+
 ## Strogi Content Security Policy
 
 Uz Content Security Policy s nonceom, skripta Google taga nosi nonce stranice, pa `script-src` ne treba nijedan Googleov host. Daj Angularu nonce onako kako ga ionako čita: server ga upiše u korijenski element aplikacije, uz isti nonce u zaglavlju `Content-Security-Policy`.
