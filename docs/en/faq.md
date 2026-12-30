@@ -31,7 +31,7 @@ For automatic page views, yes: they follow the router's navigations. Custom even
 
 ### How do I see events while developing?
 
-Install the Google Analytics Debugger extension in Chrome, or with Tag Manager open the container in Preview mode (Tag Assistant). Events then appear in Google Analytics › Admin › DebugView.
+Pass `debugMode: isDevMode()` to `provideAnalytics()`: it sends `debug_mode: true` with the tag configuration and every event, so they appear in Google Analytics › Admin › DebugView without a browser extension. When `debugMode` is `false` or omitted, `debug_mode` is left out, as Google requires. You can also install the Google Analytics Debugger extension in Chrome, or with Tag Manager open the container in Preview mode (Tag Assistant).
 
 ### Is the query string sent to Google?
 

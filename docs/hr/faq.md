@@ -31,7 +31,7 @@ Za automatske prikaze stranica da, jer prate navigacije routera. Vlastiti eventi
 
 ### Kako vidim evente dok razvijam?
 
-Instaliraj Google Analytics Debugger u Chromeu ili uz Tag Manager otvori spremnik u načinu Preview (Tag Assistant). Eventi se tada vide u Google Analytics › Admin › DebugView.
+Predaj `debugMode: isDevMode()` u `provideAnalytics()`: uz konfiguraciju taga i svaki event tada se šalje `debug_mode: true`, pa se vide u Google Analytics › Admin › DebugView bez ekstenzije u pregledniku. Kad je `debugMode` `false` ili izostavljen, `debug_mode` se uopće ne šalje, kako Google i traži. Možeš instalirati i Google Analytics Debugger u Chromeu ili uz Tag Manager otvoriti spremnik u načinu Preview (Tag Assistant).
 
 ### Šalje li se Googleu i upit iz adrese?
 
