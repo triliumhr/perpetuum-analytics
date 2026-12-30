@@ -96,7 +96,7 @@ analytics.setUserProperties({ plan: null })
 
 **ID korisnika nikad nije e-mail adresa, ime, broj telefona ni drugi osobni podatak.** Koristi ID koji nešto znači samo tvom sustavu, npr. ključ računa u bazi; isto vrijedi za vrijednosti svojstava. Google prima najviše 256 znakova, a ID navedi u pravilima privatnosti.
 
-Odjava je `setUser(null)`; prazan ID također znači odjavu, a `null` briše svojstvo. Oboje radi i prije ručnog `start()`: zadnje vrijednosti šalju se kad se tag učita, prije prvog prikaza stranice. Uz zadano pokretanje postavi ih čim aplikacija prepozna posjetitelja; već poslani prikazi stranica ostaju kakvi su bili.
+Odjava je `setUser(null)`; prazan ID također znači odjavu, a `null` briše svojstvo. Oboje radi i prije ručnog `start()`: zadnje vrijednosti šalju se kad se tag učita, prije prvog prikaza stranice. Isto vrijedi nakon `stop()`: promjene čekaju sljedeći `start()`. Uz zadano pokretanje postavi ih čim aplikacija prepozna posjetitelja; već poslani prikazi stranica ostaju kakvi su bili.
 
 Za razdvajanje izvještaja po svojstvu registriraj ga u Google Analyticsu kao prilagođenu dimenziju na razini korisnika. Neka imena Google čuva za sebe, među njima `user_id` i imena koja počinju s `ga_`, `google_` ili `firebase_`. Uz Tag Manager spremniku trebaju [dvije varijable i okidač](tag-manager#id-korisnika-i-svojstva-korisnika).
 

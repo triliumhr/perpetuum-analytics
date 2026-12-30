@@ -51,6 +51,7 @@ export class Analytics {
         if (!this.googleTag || this.stopped) return
 
         this.stopped = true
+        this.visitor.withdraw()
         this.googleTag.stop()
     }
 
@@ -88,6 +89,7 @@ export class Analytics {
 
         this.stopped = false
         googleTag.resume()
+        this.visitor.introduceTo(googleTag)
         // The visitor may have moved on while stopped; the page they are on now would otherwise never be counted.
         if (this.pageReachedWhileStopped) this.sendPageView()
         this.pageReachedWhileStopped = false

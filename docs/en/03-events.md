@@ -96,7 +96,7 @@ analytics.setUserProperties({ plan: null })
 
 **The user id is never an e-mail address, a name, a phone number or other personal data.** Use an id that means something only to your own system, such as the account's database key; the same goes for property values. Google asks for at most 256 characters, and your privacy policy should mention the id.
 
-Sign-out is `setUser(null)`; a blank id counts as signed out too, and `null` clears a property. Both work before a manual `start()`: the latest values are sent when the tag loads, ahead of the first page view. With the default start, set them as soon as your app knows the visitor; page views already sent stay as they were.
+Sign-out is `setUser(null)`; a blank id counts as signed out too, and `null` clears a property. Both work before a manual `start()`: the latest values are sent when the tag loads, ahead of the first page view. The same holds after `stop()`: changes wait until the next `start()`. With the default start, set them as soon as your app knows the visitor; page views already sent stay as they were.
 
 To split reports by a property, register it in Google Analytics as a user-scoped custom dimension. Google reserves some names, among them `user_id` and names starting with `ga_`, `google_` or `firebase_`. With Tag Manager the container needs [two variables and a trigger](tag-manager#user-id-and-user-properties).
 
