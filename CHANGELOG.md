@@ -7,16 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.2.0] - 2026-12-30
-
 ### Added
 
 -   `analytics.setUser(id | null)` and `analytics.setUserProperties({ … })` for signed-in visitors, with gtag.js and Tag Manager. They can be called before a manual `start()`; `null` or a blank id signs out. With Tag Manager both arrive in the data layer under the event `user_update`. After `stop()` they wait for the next `start()`.
--   `analytics.stop()` for a visitor who withdraws consent after the tag has loaded: no page view and no event leaves the app until the next `analytics.start()`, and with gtag.js Google's own `ga-disable-<id>` switch is on as well. Consent choices still reach Google, and `start()` continues without loading the tag again, counting the page the visitor reached in the meantime once.
 
 ### Fixed
 
 -   The documentation says that typed recommended events are available since 3.1, the release that shipped them.
+
+## [3.2.0] - 2026-12-30
+
+### Added
+
+-   `analytics.stop()` for a visitor who withdraws consent after the tag has loaded: no page view and no event leaves the app until the next `analytics.start()`, and with gtag.js Google's own `ga-disable-<id>` switch is on as well. Consent choices still reach Google, and `start()` continues without loading the tag again, counting the page the visitor reached in the meantime once.
 
 ## [3.1.1] - 2026-12-28
 

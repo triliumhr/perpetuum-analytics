@@ -71,7 +71,7 @@ Event names and parameters are the ones Google Analytics 4 uses (`add_to_cart`, 
 
 ## User id and user properties
 
-Since 3.2:
+Since 3.3:
 
 ```ts
 inject(Analytics).setUser(account.id) // null on sign-out

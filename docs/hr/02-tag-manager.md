@@ -34,7 +34,7 @@ Vlastiti eventi rade isto: Custom Event okidač s imenom eventa i GA4 Event tag 
 
 ## ID korisnika i svojstva korisnika
 
-_Od verzije 3.2_
+_Od verzije 3.3_
 
 | Poziv                                          | Unos u data layeru                                           |
 | ---------------------------------------------- | ------------------------------------------------------------ |

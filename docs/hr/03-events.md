@@ -80,7 +80,7 @@ function itemOf(line: OrderLine): EventItem {
 
 ## ID korisnika i svojstva korisnika
 
-_Od verzije 3.2_
+_Od verzije 3.3_
 
 Prijavljenim posjetiteljima postavi ID korisnika, pa ih Google Analytics broji kao jednu osobu na svim uređajima, i opiši ih svojstvima po kojima se izvještaji mogu razdvojiti:
 

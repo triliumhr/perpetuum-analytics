@@ -34,7 +34,7 @@ Custom events work the same way: a Custom Event trigger with the event name, and
 
 ## User id and user properties
 
-_Since 3.2_
+_Since 3.3_
 
 | Call                                           | Data layer entry                                             |
 | ---------------------------------------------- | ------------------------------------------------------------ |

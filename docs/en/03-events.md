@@ -80,7 +80,7 @@ function itemOf(line: OrderLine): EventItem {
 
 ## User id and user properties
 
-_Since 3.2_
+_Since 3.3_
 
 For signed-in visitors, set a user id, so Google Analytics counts one person across their devices, and describe them with properties that reports can be split by:
 
