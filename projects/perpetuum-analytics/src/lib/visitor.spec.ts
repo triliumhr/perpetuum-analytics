@@ -153,3 +153,35 @@ describe('a visitor known before start()', () => {
         expect(dataLayerEntries()).toEqual([])
     })
 })
+
+describe('the visitor while analytics is stopped', () => {
+    afterEach(() => forgetGoogle())
+
+    it('keeps changes in the app until start() continues', () => {
+        const analytics = startApp(tagManager)
+        analytics.setUser('u-1042')
+        analytics.stop()
+
+        analytics.setUser(null)
+        analytics.setUserProperties({ plan: null })
+        expect(visitorUpdates()).toHaveLength(1)
+        analytics.start()
+
+        expect(visitorUpdates().slice(1)).toEqual([
+            { user_id: null, event: 'user_update' },
+            { user_properties: { plan: null }, event: 'user_update' },
+        ])
+    })
+
+    it('sends nothing on continuing when the visitor is the same as before', () => {
+        const analytics = startApp(gtag)
+        analytics.setUser('u-1042')
+        analytics.stop()
+
+        analytics.setUser(null)
+        analytics.setUser('u-1042')
+        analytics.start()
+
+        expect(sinceSetUp()).toEqual([config({ user_id: 'u-1042' })])
+    })
+})
