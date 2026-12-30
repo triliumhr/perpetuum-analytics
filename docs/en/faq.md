@@ -45,6 +45,10 @@ The package itself sets none. The Google tag sets the GA4 cookies, unless Consen
 
 Yes. Pass the choice to `updateConsent()`; any banner or consent tool that reports the visitor's choice works. See [Consent Mode](consent-mode).
 
+### Can a visitor withdraw consent later?
+
+Yes. Since 3.2, `analytics.stop()` sends nothing more to Google until the next `analytics.start()`; pass the choice on with `updateConsent()` first. See [When the visitor changes their mind](consent-mode#when-the-visitor-changes-their-mind).
+
 ### What about Content Security Policy?
 
 With a nonce-based policy, give Angular the page's nonce (`ngCspNonce` on the root element, or `CSP_NONCE`) and the Google tag script carries it, so `script-src` needs no Google host. See [Strict Content Security Policy](getting-started#strict-content-security-policy). With a host-based policy, allow `https://www.googletagmanager.com` in `script-src`. Either way, allow the Google Analytics hosts in `connect-src` and `img-src`.

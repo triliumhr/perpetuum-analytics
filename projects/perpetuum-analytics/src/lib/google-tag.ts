@@ -13,6 +13,9 @@ export interface GoogleTag {
     pageView(view: PageView): void
     event(name: string, params: EventParams): void
     updateConsent(choices: ConsentState): void
+    /** Whatever the tag itself can do to go quiet; Analytics holds back page views and events on its own. */
+    stop(): void
+    resume(): void
 }
 
 type Gtag = (...commands: unknown[]) => void
@@ -41,7 +44,14 @@ function installGtag(document: Document, config: GoogleAnalyticsConfig, nonce: s
         pageView: (view) => gtag('event', 'page_view', { page_location: view.location, page_title: view.title }),
         event: (name, params) => gtag('event', name, params),
         updateConsent: (choices) => gtag('consent', 'update', choices),
+        stop: () => switchGoogleAnalytics(document, config.measurementId, 'off'),
+        resume: () => switchGoogleAnalytics(document, config.measurementId, 'on'),
     }
+}
+
+/** Google's own switch: while `window['ga-disable-<measurement id>']` is true, gtag.js sends nothing for that id. */
+function switchGoogleAnalytics(document: Document, measurementId: string, to: 'on' | 'off'): void {
+    Reflect.set(windowOf(document), `ga-disable-${measurementId}`, to === 'off')
 }
 
 function installTagManager(document: Document, config: TagManagerConfig, nonce: string | null): GoogleTag {
@@ -56,6 +66,9 @@ function installTagManager(document: Document, config: TagManagerConfig, nonce: 
         ...(config.legacyEventNames ? legacyDataLayerEvents(push) : dataLayerEvents(push)),
         // Tag Manager reads consent from the same gtag commands as gtag.js.
         updateConsent: (choices) => gtag('consent', 'update', choices),
+        // A container has no switch of its own: what its tags do without the data layer follows consent.
+        stop: () => undefined,
+        resume: () => undefined,
     }
 }
 
