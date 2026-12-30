@@ -8,6 +8,7 @@ import { ANALYTICS_CONFIG, ConsentState, EventParams, UserProperties } from './a
 import { GoogleTag, installGoogleTag } from './google-tag'
 import { CustomEventName, RecommendedEventName, RecommendedEvents } from './recommended-events'
 import { cleanedAddress } from './page-location'
+import { readRouteAnalytics, resolvedRouterPath } from './route-analytics'
 import { Visitor } from './visitor'
 
 /** Sends what happens in the app to Google: page views on its own, events when asked. */
@@ -115,8 +116,11 @@ export class Analytics {
             this.pageReachedWhileStopped = true
             return
         }
-        const title = this.document.title
-        const routerPath = this.router.url
+        const route = readRouteAnalytics(this.router.routerState.snapshot.root)
+        if (route.skip) return
+
+        const title = route.title ?? this.document.title
+        const routerPath = resolvedRouterPath(this.router.url, route.path)
         const address = new URL(this.location.prepareExternalUrl(routerPath), this.document.location.origin)
         const { pageLocation } = this.config
         if (!pageLocation) {
