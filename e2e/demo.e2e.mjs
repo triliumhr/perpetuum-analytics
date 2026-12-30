@@ -137,6 +137,17 @@ describe('demo app with server-side rendering', () => {
         await page.close()
     })
 
+    it('reports a signed-in visitor under their id', async () => {
+        const { page, problems } = await openApp('/shop?user=u-1042')
+
+        const dataLayer = await dataLayerOf(page)
+        const signIn = dataLayer.findIndex((entry) => entry[0] === 'config' && entry[2].user_id === 'u-1042')
+        const pageView = dataLayer.findIndex((entry) => entry[1] === 'page_view')
+        assert.ok(signIn > -1 && signIn < pageView, 'the id is set before the first page view')
+        assert.deepEqual(problems, [])
+        await page.close()
+    })
+
     it('goes quiet when the visitor stops statistics, and continues when they allow them again', async () => {
         const { page, googleRequests, problems } = await openApp('/shop')
 

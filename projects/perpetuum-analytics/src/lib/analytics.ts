@@ -4,10 +4,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs'
 
-import { ANALYTICS_CONFIG, ConsentState, EventParams } from './analytics-config'
+import { ANALYTICS_CONFIG, ConsentState, EventParams, UserProperties } from './analytics-config'
 import { GoogleTag, installGoogleTag } from './google-tag'
 import { CustomEventName, RecommendedEventName, RecommendedEvents } from './recommended-events'
 import { cleanedAddress } from './page-location'
+import { Visitor } from './visitor'
 
 /** Sends what happens in the app to Google: page views on its own, events when asked. */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +22,7 @@ export class Analytics {
     private readonly destroyRef = inject(DestroyRef)
     private googleTag: GoogleTag | null = null
     private consentBeforeStart: ConsentState = {}
+    private readonly visitor = new Visitor()
     private stopped = false
     private pageReachedWhileStopped = false
 
@@ -35,6 +37,7 @@ export class Analytics {
 
         this.googleTag = installGoogleTag(this.document, this.config, this.nonce)
         this.passOnConsentGivenBeforeStart()
+        this.visitor.introduceTo(this.googleTag)
         this.sendPageViewAfterEachNavigation()
         // A late start finds the visitor already on a page, and that page would otherwise never be counted.
         if (this.router.navigated) this.sendPageView()
@@ -48,6 +51,7 @@ export class Analytics {
         if (!this.googleTag || this.stopped) return
 
         this.stopped = true
+        this.visitor.withdraw()
         this.googleTag.stop()
     }
 
@@ -67,11 +71,25 @@ export class Analytics {
         else this.consentBeforeStart = { ...this.consentBeforeStart, ...choices }
     }
 
+    /**
+     * Reports the signed-in visitor under this id, so they are counted once across devices; `null` on sign out.
+     * Pass an id from your own system, never an e-mail address, a name or other personal data.
+     */
+    setUser(id: string | null): void {
+        this.visitor.signIn(id)
+    }
+
+    /** Describes the visitor for reports, for example `{ plan: 'pro', language: 'hr' }`; `null` clears a property. */
+    setUserProperties(properties: UserProperties): void {
+        this.visitor.describe(properties)
+    }
+
     private continueAfterStop(googleTag: GoogleTag): void {
         if (!this.stopped) return
 
         this.stopped = false
         googleTag.resume()
+        this.visitor.introduceTo(googleTag)
         // The visitor may have moved on while stopped; the page they are on now would otherwise never be counted.
         if (this.pageReachedWhileStopped) this.sendPageView()
         this.pageReachedWhileStopped = false
