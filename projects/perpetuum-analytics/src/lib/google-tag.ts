@@ -38,21 +38,27 @@ export function installGoogleTag(document: Document, config: AnalyticsConfig, no
 
 function installGtag(document: Document, config: GoogleAnalyticsConfig, nonce: string | null): GoogleTag {
     const gtag = gtagOn(document)
+    const debug = debugParams(config.debugMode)
     gtag('js', new Date())
     // The router reports every navigation, the first one included; gtag's own page view would count it twice.
-    gtag('config', config.measurementId, { send_page_view: false })
+    gtag('config', config.measurementId, { send_page_view: false, ...debug })
     loadScript(document, `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(config.measurementId)}`, nonce)
 
     return {
-        pageView: (view) => gtag('event', 'page_view', { page_location: view.location, page_title: view.title }),
-        event: (name, params) => gtag('event', name, params),
+        pageView: (view) => gtag('event', 'page_view', { page_location: view.location, page_title: view.title, ...debug }),
+        event: (name, params) => gtag('event', name, { ...params, ...debug }),
         updateConsent: (choices) => gtag('consent', 'update', choices),
         // Google's way to set the user id is another config command, which must not count a page view either.
-        setUserId: (id) => gtag('config', config.measurementId, { user_id: id, send_page_view: false }),
+        setUserId: (id) => gtag('config', config.measurementId, { user_id: id, send_page_view: false, ...debug }),
         setUserProperties: (properties) => gtag('set', 'user_properties', properties),
         stop: () => switchGoogleAnalytics(document, config.measurementId, 'off'),
         resume: () => switchGoogleAnalytics(document, config.measurementId, 'on'),
     }
+}
+
+/** Google says to omit `debug_mode` rather than send `false`, so only `true` adds the parameter. */
+function debugParams(debugMode: boolean | undefined): { readonly debug_mode?: true } {
+    return debugMode ? { debug_mode: true } : {}
 }
 
 /** Google's own switch: while `window['ga-disable-<measurement id>']` is true, gtag.js sends nothing for that id. */
@@ -62,6 +68,7 @@ function switchGoogleAnalytics(document: Document, measurementId: string, to: 'o
 
 function installTagManager(document: Document, config: TagManagerConfig, nonce: string | null): GoogleTag {
     const gtag = gtagOn(document)
+    const debug = debugParams(config.debugMode)
     const dataLayer = dataLayerOf(windowOf(document))
     dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
     loadScript(document, `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(config.containerId)}`, nonce)
@@ -71,7 +78,7 @@ function installTagManager(document: Document, config: TagManagerConfig, nonce: 
     const updateUser = (values: object) => push({ ...values, event: 'user_update' })
 
     return {
-        ...(config.legacyEventNames ? legacyDataLayerEvents(push) : dataLayerEvents(push)),
+        ...(config.legacyEventNames ? legacyDataLayerEvents(push, debug) : dataLayerEvents(push, debug)),
         // Tag Manager reads consent from the same gtag commands as gtag.js.
         updateConsent: (choices) => gtag('consent', 'update', choices),
         setUserId: (id) => updateUser({ user_id: id }),
@@ -84,22 +91,23 @@ function installTagManager(document: Document, config: TagManagerConfig, nonce: 
 
 type DataLayerEvents = Pick<GoogleTag, 'pageView' | 'event'>
 
-function dataLayerEvents(push: (entry: object) => void): DataLayerEvents {
+function dataLayerEvents(push: (entry: object) => void, debug: { readonly debug_mode?: true }): DataLayerEvents {
     return {
-        pageView: (view) => push({ page_location: view.location, page_title: view.title, event: 'page_view' }),
+        pageView: (view) => push({ page_location: view.location, page_title: view.title, ...debug, event: 'page_view' }),
         // The name goes last, so a parameter called `event` cannot turn one event into another.
-        event: (name, params) => push({ ...params, event: name }),
+        event: (name, params) => push({ ...params, ...debug, event: name }),
     }
 }
 
 /** The shapes 2.x pushed, which containers built for it still listen for. */
-function legacyDataLayerEvents(push: (entry: object) => void): DataLayerEvents {
+function legacyDataLayerEvents(push: (entry: object) => void, debug: { readonly debug_mode?: true }): DataLayerEvents {
     return {
-        pageView: (view) => push({ event: 'pageview', page: { path: view.path, title: view.title } }),
+        pageView: (view) => push({ ...debug, event: 'pageview', page: { path: view.path, title: view.title } }),
         // `event` goes last, as in dataLayerEvents, so no parameter can rename the event.
         event: (name, { event_category, event_label, value, ...others }) =>
             push({
                 ...others,
+                ...debug,
                 event: 'GAEvent',
                 eventCategory: event_category,
                 eventAction: name,

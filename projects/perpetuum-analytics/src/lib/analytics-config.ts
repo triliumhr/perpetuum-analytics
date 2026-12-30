@@ -18,6 +18,11 @@ interface SharedConfig {
      * (`?email=`, tokens, order numbers). Without it, Google gets the address as the visitor sees it.
      */
     readonly pageLocation?: PageLocation
+    /**
+     * Sends `debug_mode: true` with the tag config and every event, so events appear in GA4 DebugView
+     * without a browser extension (for example `debugMode: isDevMode()`). Left out when `false` or omitted.
+     */
+    readonly debugMode?: boolean
 }
 
 /**
