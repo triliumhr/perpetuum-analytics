@@ -9,18 +9,17 @@ summary: Što dolazi u Perpetuum Analyticsu i kako podržavamo verzije Angulara.
 
 Svaka stavka postaje GitHub issue u svojoj prekretnici, a svako izdanje u changelogu navodi što je donijelo. Ideje i glasovi su dobrodošli u [GitHub issueima](https://github.com/triliumhr/perpetuum-analytics/issues). Kvartali su ciljevi; [vremenska crta](https://github.com/orgs/triliumhr/projects/3/views/2) ih pokazuje na jednom mjestu.
 
-## Sad: 3.0, 4. kvartal 2026.
+## Sad: 3.3, 4. kvartal 2026.
 
-GA4 i Google Tag Manager sigurni uz SSR, s `provideAnalytics()`, vlastitim eventima, Consent Modeom v2, ručnim startom nakon privole, imenima iz 2.x za postojeće Tag Manager spremnike, CSP nonceom, 100 % pokrivenosti i end-to-end testom SSR-a na svakom pull requestu. Vidi [Kako testiramo](kako-testiramo).
+GA4 i Google Tag Manager sigurni uz SSR, s `provideAnalytics()`, vlastitim eventima, Consent Modeom v2, ručnim startom nakon privole, imenima iz 2.x za postojeće Tag Manager spremnike, CSP nonceom, 100 % pokrivenosti i end-to-end testom SSR-a na svakom pull requestu. Vidi [Kako testiramo](kako-testiramo). Od verzije 3.0 paket je dobio:
 
-## Sljedeće: 3.1, čišće adrese, 4. kvartal 2026.
+- **Čiste adrese** (3.1): opcija `pageLocation` koja uklanja parametre upita ili maskira dijelove puta prije nego odu Googleu, npr. e-mail u `?email=` ili broj narudžbe u `/narudzbe/:id`.
+- **Tipizirani GA4 eventi** (3.1): preporučeni eventi i eventi webshopa (`purchase`, `add_to_cart`, `begin_checkout`…) s tipiziranim parametrima i `items`.
+- **Zaustavljanje nakon povučene privole** (3.2): `analytics.stop()` zadržava prikaze stranica i evente u aplikaciji do sljedećeg `analytics.start()`.
+- **ID korisnika i korisnička svojstva** (3.3) za prijavljene posjetitelje.
 
-- **Čiste adrese:** opcija `pageLocation` koja uklanja parametre upita ili maskira dijelove puta prije nego odu Googleu, npr. e-mail u `?email=` ili broj narudžbe u `/narudzbe/:id`.
+## Sljedeće: bogatije mjerenje, 1. kvartal 2027.
 
-## Zatim: 3.2, bogatije mjerenje, 1. kvartal 2027.
-
-- **Tipizirani GA4 eventi:** preporučeni eventi i eventi webshopa (`purchase`, `add_to_cart`, `begin_checkout`…) s tipiziranim parametrima i `items`.
-- **ID korisnika i korisnička svojstva** za prijavljene posjetitelje.
 - **Debug mode** kao opcija, bez ekstenzije preglednika.
 - **Podaci rute:** ruta može preimenovati svoj prikaz stranice, postaviti vlastiti naslov ili ga preskočiti.
 
