@@ -9,18 +9,17 @@ summary: What comes next for Perpetuum Analytics and how Angular versions are su
 
 Each item becomes a GitHub issue under its milestone, and each release lists what it delivered in the changelog. Ideas and votes are welcome in [GitHub issues](https://github.com/triliumhr/perpetuum-analytics/issues). The quarters are targets; the [timeline](https://github.com/orgs/triliumhr/projects/3/views/2) shows them on one page.
 
-## Now: 3.0, Q4 2026
+## Now: 3.3, Q4 2026
 
-SSR-safe GA4 and Google Tag Manager with `provideAnalytics()`, custom events, Consent Mode v2, a manual start after consent, the 2.x Tag Manager names for existing containers, a CSP nonce, 100 % coverage and an end-to-end SSR test on every pull request. See [How we test](testing).
+SSR-safe GA4 and Google Tag Manager with `provideAnalytics()`, custom events, Consent Mode v2, a manual start after consent, the 2.x Tag Manager names for existing containers, a CSP nonce, 100 % coverage and an end-to-end SSR test on every pull request. See [How we test](testing). Since 3.0 the package has gained:
 
-## Next: 3.1, cleaner addresses, Q4 2026
+- **Clean addresses** (3.1): a `pageLocation` option that removes query parameters or masks parts of the path before they reach Google, e.g. an e-mail in `?email=` or an order id in `/orders/:id`.
+- **Typed GA4 events** (3.1): recommended and ecommerce events (`purchase`, `add_to_cart`, `begin_checkout`…) with typed parameters and `items`.
+- **Stop after withdrawn consent** (3.2): `analytics.stop()` keeps page views and events in the app until the next `analytics.start()`.
+- **User id and user properties** (3.3) for signed-in visitors.
 
-- **Clean addresses:** a `pageLocation` option that removes query parameters or masks parts of the path before they reach Google, e.g. an e-mail in `?email=` or an order id in `/orders/:id`.
+## Next: richer measurement, Q1 2027
 
-## Then: 3.2, richer measurement, Q1 2027
-
-- **Typed GA4 events:** recommended and ecommerce events (`purchase`, `add_to_cart`, `begin_checkout`…) with typed parameters and `items`.
-- **User id and user properties** for signed-in visitors.
 - **Debug mode** as an option, without a browser extension.
 - **Route data:** a route can rename its page view, set its own title or skip it.
 
